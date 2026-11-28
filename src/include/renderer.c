@@ -451,6 +451,19 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
             dot = vec3_dot(rel, mdl->faces[i].normal);
             if (ctx->cull && dot > 0) { continue; } // Backface culling
            
+            // Get triangle bounds
+            xmin = ctx->texture->w;
+            xmax = 0;
+            ymin = ctx->texture->h;
+            ymax = 0;
+            for (size_t k = 0; k < 3; k++) {
+                xmin = SDL_clamp(faces[j].points[k].x, 0, xmin);
+                xmax = SDL_clamp(faces[j].points[k].x, xmax, ctx->texture->w);
+                ymin = SDL_clamp(faces[j].points[k].y, 0, ymin);
+                ymax = SDL_clamp(faces[j].points[k].y, ymax, ctx->texture->h);
+            }
+            if (xmin == xmax || ymin == ymax) { continue; }
+
             // Load material
             if (mdl->faces[i].mat == -1) { mat = &ctx->mat; }
             else { mat = mdl->mats + mdl->faces[i].mat; }
@@ -471,18 +484,6 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
                     &diffuse,
                     &specular
                 );
-            }
-
-            // Get triangle bounds
-            xmin = ctx->texture->w;
-            xmax = 0;
-            ymin = ctx->texture->h;
-            ymax = 0;
-            for (size_t k = 0; k < 3; k++) {
-                xmin = SDL_clamp(faces[j].points[k].x, 0, xmin);
-                xmax = SDL_clamp(faces[j].points[k].x, xmax, ctx->texture->w);
-                ymin = SDL_clamp(faces[j].points[k].y, 0, ymin);
-                ymax = SDL_clamp(faces[j].points[k].y, ymax, ctx->texture->h);
             }
 
             // https://gamedev.stackexchange.com/a/63203
