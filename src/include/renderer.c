@@ -508,6 +508,7 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
                 faces[j].points[2].y - faces[j].points[1].y,
                 faces[j].points[0].y - faces[j].points[2].y
             };
+
             // Expressions that get added to/subtracted from
             int xexp[3];
             int yexp[3];
