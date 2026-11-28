@@ -43,8 +43,8 @@ if(DEV)
     )
 else()
     # https://martin-fieber.de/blog/cmake-cpack-cross-platform-distributables
-    vendored(SDL3 https://github.com/libsdl-org/SDL.git release-3.4.16)
-    vendored(SDL3_image https://github.com/libsdl-org/SDL_image.git release-3.4.6)
+    vendored(SDL3 https://github.com/libsdl-org/SDL.git release-3.4.20)
+    vendored(SDL3_image https://github.com/libsdl-org/SDL_image.git release-3.4.8)
     vendored(SDL3_ttf https://github.com/libsdl-org/SDL_ttf.git release-3.2.2)
 
     add_executable(main WIN32 MACOSX_BUNDLE src/main.c)
