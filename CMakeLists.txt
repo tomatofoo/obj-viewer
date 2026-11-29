@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 4.0)
 project(
     "OBJ Viewer"
     DESCRIPTION "OBJ Viewer"
-    VERSION 1.1.0
+    VERSION 1.1.1
     LANGUAGES C
 )
 
