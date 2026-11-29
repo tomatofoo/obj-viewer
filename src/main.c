@@ -50,9 +50,12 @@ static uint8_t quality = 3; // so it's persistent
 static bool drop_file_failed; // separate because of threads
 
 static const SDL_DialogFileFilter filters_scrshot[] = {
-    { "PNG images",  "png" },
+    { "BMP images", "bmp" },
+    { "GIF images", "gif" },
     { "JPEG images", "jpg;jpeg;jpe" },
-    { "All images",  "png;jpg;jpeg;jpe" },
+    { "PNG images",  "png" },
+    { "TGA images",  "tga" },
+    { "All images",  "bmp;gif;jpg;jpeg;jpe;png;tga" },
     { "All files",   "*" }
 };
 static SDL_Texture *textures[3];
@@ -108,7 +111,6 @@ void SDLCALL save_scrshot(void *userdata) {
     }
     
     const char *filename;
-    const char *ext;
     // RenderReadPixels has to be before a RenderPresent
     SDL_RenderTexture(renderer, ctx->texture, NULL, NULL);
     SDL_Surface *surf = SDL_RenderReadPixels(renderer, NULL);
@@ -122,25 +124,10 @@ void SDLCALL save_scrshot(void *userdata) {
 
     while (*filelist) {
         filename = *filelist;
-        ext = filename_lext(filename);
-        if (ext != NULL
-            && (SDL_strcmp(ext, "jpg") == 0 || SDL_strcmp(ext, "JPG") == 0
-                || SDL_strcmp(ext, "jpeg") == 0 || SDL_strcmp(ext, "JPEG") == 0
-                || SDL_strcmp(ext, "jpe") == 0 || SDL_strcmp(ext, "JPE") == 0)
-        ) {
-            if (!IMG_SaveJPG(surf, filename, 100)) {
-                SDL_DestroySurface(surf);
-                SDL_SetError(
-                    "Failed to save to surface to JPG: %s",
-                    SDL_GetError()
-                );
-                goto error;
-            }
-        }
-        else if (!IMG_SavePNG(surf, filename)) {
+        if (!IMG_Save(surf, filename)) {
             SDL_DestroySurface(surf);
             SDL_SetError(
-                "Failed to save to surface to PNG: %s",
+                "Failed to save to surface to image: %s",
                 SDL_GetError()
             );
             goto error;
