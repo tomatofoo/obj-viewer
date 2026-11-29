@@ -285,9 +285,6 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
     vec3 mult = mat->ambient;
     vec3 color; // buffer value
     double z;   // reused in clipping
-    vec2 diff10;
-    vec2 diff20;
-    double invdenom;
     // for clipping
     double t;        // lerp value for clipping
     size_t ks[2];    // dex-values used for clipping
@@ -486,14 +483,6 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
                 );
             }
 
-            // https://gamedev.stackexchange.com/a/63203
-            // Caching some stuff for barycentric calculations
-            diff10.x = faces[j].points[1].x - faces[j].points[0].x;
-            diff10.y = faces[j].points[1].y - faces[j].points[0].y;
-            diff20.x = faces[j].points[2].x - faces[j].points[0].x;
-            diff20.y = faces[j].points[2].y - faces[j].points[0].y;
-            invdenom = 1.0 / (diff10.x * diff20.y - diff20.x * diff10.y);
-
             // Half-space triangle checking
             // https://sw-shader.sourceforge.net/rasterizer.html
             // ^ use Wayback Machine
@@ -524,7 +513,6 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
             size_t pixelsy = ymin * pitch + xmin * 3;
             size_t zbufn;
             size_t pixelsn;
-            vec2 diffx0;
             double u;
             double v;
             double w;
@@ -539,22 +527,11 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
                 for (int x = xmin; x < xmax; x++) {
                     // half-space check
                     if (xexp[0] > 0 && xexp[1] > 0 && xexp[2] > 0) {
-                        // Compute barycentric coordinates in screen space
-                        diffx0 = (vec2) {
-                            x - faces[j].points[0].x,
-                            y - faces[j].points[0].y,
-                        };
-                        v = (
-                            diffx0.x * diff20.y - diff20.x * diffx0.y
-                        ) * invdenom;
-                        w = (
-                            diff10.x * diffx0.y - diffx0.x * diff10.y
-                        ) * invdenom;
-                        u = 1.0 - v - w;
-                        // Correct perspective
-                        u *= faces[j].points[0].invz;
-                        v *= faces[j].points[1].invz;
-                        w *= faces[j].points[2].invz;
+                        // xexps are unnormalized barycentrics
+                        // here we correct perspective then normalize
+                        u = xexp[1] * faces[j].points[0].invz;
+                        v = xexp[2] * faces[j].points[1].invz;
+                        w = xexp[0] * faces[j].points[2].invz;
                         invmag = 1.0 / (u + v + w);
                         u *= invmag;
                         v *= invmag;
