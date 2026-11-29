@@ -508,7 +508,8 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
                     + (ydiff[k] < 0 || (ydiff[k] == 0 && xdiff[k] > 0))
                 );
             }
-
+            
+            bool found;
             size_t zbufy = ymin * ctx->texture->w + xmin;
             size_t pixelsy = ymin * pitch + xmin * 3;
             size_t zbufn;
@@ -524,9 +525,11 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
                 xexp[0] = yexp[0];
                 xexp[1] = yexp[1];
                 xexp[2] = yexp[2];
+                found = false;
                 for (int x = xmin; x < xmax; x++) {
                     // half-space check
                     if (xexp[0] > 0 && xexp[1] > 0 && xexp[2] > 0) {
+                        found = true;
                         // xexps are unnormalized barycentrics
                         // here we correct perspective then normalize
                         u = xexp[1] * faces[j].points[0].invz;
@@ -613,6 +616,7 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
                             pixels[pixelsn + 2] = SDL_min(mult.z * 255, 255);
                         }
                     }
+                    else if (found) { continue; } // optimization
                     zbufn++;
                     pixelsn += 3;
                     for (size_t k = 0; k < 3; k++) { xexp[k] -= ydiff[k]; }
