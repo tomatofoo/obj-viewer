@@ -250,13 +250,10 @@ void SDLCALL save_scrshot(void *userdata) {
 
     if (ctx == NULL) { return; }
     if (filelist == NULL) {
-        SDL_SetError("File list cannot be NULL.");
+        SDL_SetError("Failed to read file list: %s", SDL_GetError());
         goto error;
     }
-    if (*filelist == NULL) {
-        SDL_SetError("A file cannot be NULL.");
-        goto error;
-    }
+    if (*filelist == NULL) { return; } // cancelled dialog
     
     const char *filename;
     // RenderReadPixels has to be before a RenderPresent
