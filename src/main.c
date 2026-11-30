@@ -55,12 +55,12 @@ static double clip = 0.01;
 static uint8_t quality = 3; // so it's persistent
 
 static const SDL_DialogFileFilter imgfilters[] = {
+    { "All images", "bmp;gif;jpg;jpeg;jpe;png;tga" },
     { "BMP images", "bmp" },
     { "GIF images", "gif" },
     { "JPEG images", "jpg;jpeg;jpe" },
     { "PNG images", "png" },
     { "TGA images", "tga" },
-    { "All images", "bmp;gif;jpg;jpeg;jpe;png;tga" },
     { "All files", "*" }
 };
 static SDL_Texture *textures[2];
