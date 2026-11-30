@@ -320,7 +320,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     unused(argv);
 
     SDL_SetAppMetadata(APPNAME, APPVERSION, APPIDENTIFIER);
-    SDL_SetLogOutputFunction(log_popup, NULL);
+    SDL_SetLogOutputFunction(&log_popup, NULL);
     SDL_SetHint(SDL_HINT_RENDER_VSYNC, "1");
 
     if (!SDL_Init(SDL_INIT_VIDEO)) {
