@@ -62,6 +62,41 @@ static SDL_Texture *textures[3];
 static SDL_FRect rects[3]; // for textures
 
 
+void SDLCALL log_popup(
+    void *userdata, int category, SDL_LogPriority priority, const char *message
+) {
+    unused(userdata);
+    
+    switch (priority) {
+        case SDL_LOG_PRIORITY_CRITICAL:
+            SDL_ShowSimpleMessageBox(
+                SDL_MESSAGEBOX_ERROR, "Critical", message, window
+            );
+            break;
+        case SDL_LOG_PRIORITY_ERROR:
+            SDL_ShowSimpleMessageBox(
+                SDL_MESSAGEBOX_ERROR, "Error", message, window
+            );
+            break;
+        case SDL_LOG_PRIORITY_INFO:
+            SDL_ShowSimpleMessageBox(
+                SDL_MESSAGEBOX_INFORMATION, "Info", message, window
+            );
+            break;
+        case SDL_LOG_PRIORITY_WARN:
+            SDL_ShowSimpleMessageBox(
+                SDL_MESSAGEBOX_WARNING, "Warning", message, window
+            );
+            break;
+        default:
+            SDL_GetDefaultLogOutputFunction()(
+                NULL, category, priority, message
+            );
+            break;
+    }
+}
+
+
 void SDLCALL quality_down(void *userdata) {
     unused(userdata);
 
@@ -270,9 +305,9 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     unused(argv);
 
     SDL_SetAppMetadata(APPNAME, APPVERSION, APPIDENTIFIER);
-
+    SDL_SetLogOutputFunction(log_popup, NULL);
     SDL_SetHint(SDL_HINT_RENDER_VSYNC, "1");
-    
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_LogError(
             SDL_LOG_CATEGORY_ERROR,
