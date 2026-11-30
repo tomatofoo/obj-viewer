@@ -37,6 +37,13 @@
 #define SCANCODE_TOGGLE_CLIP SDL_SCANCODE_C
 #define SCANCODE_SCREENSHOT SDL_SCANCODE_F2
 
+typedef struct mbox {
+    SDL_MessageBoxFlags flags;
+    const char *title;
+    const char *message;
+    SDL_Window *window;
+} mbox;
+
 static SDL_Window *window;
 static SDL_Renderer *renderer;
 static context *ctx = NULL;
@@ -61,6 +68,11 @@ static SDL_FRect rects[2]; // for textures
 
 
 // APP_FUNCTIONS
+void SDLCALL show_mbox(void *userdata) { // so SSMB is run on main thread
+    mbox *mb = userdata;
+    SDL_ShowSimpleMessageBox(mb->flags, mb->title, mb->message, mb->window);
+}
+
 void SDLCALL log_popup(
     void *userdata, int category, SDL_LogPriority priority, const char *message
 ) {
@@ -69,26 +81,30 @@ void SDLCALL log_popup(
     SDL_GetDefaultLogOutputFunction()(
         NULL, category, priority, message
     );
+    mbox mb = {
+        .message = message,
+        .window = window,
+    };
     switch (priority) {
         case SDL_LOG_PRIORITY_CRITICAL:
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_ERROR, "Critical", message, window
-            );
+            mb.flags = SDL_MESSAGEBOX_ERROR;
+            mb.title = "Critical";
+            SDL_RunOnMainThread(*show_mbox, &mb, true);
             break;
         case SDL_LOG_PRIORITY_ERROR:
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_ERROR, "Error", message, window
-            );
+            mb.flags = SDL_MESSAGEBOX_ERROR;
+            mb.title = "Error";
+            SDL_RunOnMainThread(*show_mbox, &mb, true);
             break;
         case SDL_LOG_PRIORITY_INFO:
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_INFORMATION, "Info", message, window
-            );
+            mb.flags = SDL_MESSAGEBOX_ERROR;
+            mb.title = "Info";
+            SDL_RunOnMainThread(*show_mbox, &mb, true);
             break;
         case SDL_LOG_PRIORITY_WARN:
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_WARNING, "Warning", message, window
-            );
+            mb.flags = SDL_MESSAGEBOX_ERROR;
+            mb.title = "Warning";
+            SDL_RunOnMainThread(*show_mbox, &mb, true);
             break;
         default:
             break;
