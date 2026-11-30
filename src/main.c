@@ -60,6 +60,7 @@ static SDL_Texture *textures[2];
 static SDL_FRect rects[2]; // for textures
 
 
+// APP_FUNCTIONS
 void SDLCALL log_popup(
     void *userdata, int category, SDL_LogPriority priority, const char *message
 ) {
@@ -294,7 +295,7 @@ void SDLCALL save_scrshot_thread(
     SDL_RunOnMainThread(*save_scrshot, (void *) filelist, true);
 }
 
-// APP FUNCTIONS
+// SDL_MAIN APP FUNCTIONS
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     unused(appstate);
     unused(argc);

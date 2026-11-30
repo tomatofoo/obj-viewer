@@ -992,7 +992,7 @@ model *parse_obj(const char *path) {
 
     return mdl;
 
-invalid: // invalid data
+invalid:
     SDL_free(data);
     SDL_free(mdl->vertices);
     SDL_free(mdl->normals);
