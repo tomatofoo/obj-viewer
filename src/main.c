@@ -47,8 +47,6 @@ static double flength = WIDTH / SCALE / 2;
 static double clip = 0.01;
 static uint8_t quality = 3; // so it's persistent
 
-static bool drop_file_failed; // separate because of threads
-
 static const SDL_DialogFileFilter imgfilters[] = {
     { "BMP images", "bmp" },
     { "GIF images", "gif" },
@@ -58,8 +56,8 @@ static const SDL_DialogFileFilter imgfilters[] = {
     { "All images",  "bmp;gif;jpg;jpeg;jpe;png;tga" },
     { "All files",   "*" }
 };
-static SDL_Texture *textures[3];
-static SDL_FRect rects[3]; // for textures
+static SDL_Texture *textures[2];
+static SDL_FRect rects[2]; // for textures
 
 
 void SDLCALL log_popup(
@@ -289,7 +287,6 @@ void SDLCALL drop_file(void *userdata) {
     return;
 
 error:
-    drop_file_failed = true;
     SDL_LogError(
         SDL_LOG_CATEGORY_ERROR,
         "Failed to drop file: %s",
@@ -402,18 +399,6 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
         );
         return SDL_APP_FAILURE;
     }
-    if (!render_text(
-        "Error loading file; try a different one.",
-        textures + 2,
-        rects + 2
-    )) {
-        SDL_LogError(
-            SDL_LOG_CATEGORY_ERROR,
-            "Failed to render text: %s",
-            SDL_GetError()
-        );
-        return SDL_APP_FAILURE;
-    }
 
     last = SDL_GetPerformanceCounter();
 
@@ -483,17 +468,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
         return SDL_APP_FAILURE;
     }
     if (ctx == NULL) {
-        if (drop_file_failed) {
-            if (!SDL_RenderTexture(renderer, textures[2], NULL, rects + 2)) {
-                SDL_LogError(
-                    SDL_LOG_CATEGORY_RENDER,
-                    "Failed to render texture: %s",
-                    SDL_GetError()
-                );
-                return SDL_APP_FAILURE;
-            }
-        }
-        else if (!SDL_RenderTexture(renderer, textures[0], NULL, rects + 0)) {
+        if (!SDL_RenderTexture(renderer, textures[0], NULL, rects + 0)) {
             SDL_LogError(
                 SDL_LOG_CATEGORY_RENDER,
                 "Failed to render texture: %s",
