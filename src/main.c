@@ -49,7 +49,7 @@ static uint8_t quality = 3; // so it's persistent
 
 static bool drop_file_failed; // separate because of threads
 
-static const SDL_DialogFileFilter filters_scrshot[] = {
+static const SDL_DialogFileFilter imgfilters[] = {
     { "BMP images", "bmp" },
     { "GIF images", "gif" },
     { "JPEG images", "jpg;jpeg;jpe" },
@@ -451,8 +451,8 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
                     *save_scrshot_thread,
                     NULL,
                     window,
-                    filters_scrshot,
-                    arr_sizeof(filters_scrshot),
+                    imgfilters,
+                    arr_sizeof(imgfilters),
                     NULL
                 );
             }
