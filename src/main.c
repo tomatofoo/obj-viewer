@@ -64,7 +64,10 @@ void SDLCALL log_popup(
     void *userdata, int category, SDL_LogPriority priority, const char *message
 ) {
     unused(userdata);
-    
+
+    SDL_GetDefaultLogOutputFunction()(
+        NULL, category, priority, message
+    );
     switch (priority) {
         case SDL_LOG_PRIORITY_CRITICAL:
             SDL_ShowSimpleMessageBox(
@@ -87,13 +90,108 @@ void SDLCALL log_popup(
             );
             break;
         default:
-            SDL_GetDefaultLogOutputFunction()(
-                NULL, category, priority, message
-            );
             break;
     }
 }
 
+bool render_text(const char *text, SDL_Texture **texture, SDL_FRect *rect) {
+    SDL_Surface *surf = TTF_RenderText_Shaded(
+        font, text, 0, (SDL_Color) {AWHITE}, (SDL_Color) {ABLACK}
+    );
+    if (surf == NULL) {
+        SDL_SetError("Failed to render text: %s", SDL_GetError());
+        return false;
+    }
+    *texture = SDL_CreateTextureFromSurface(renderer, surf);
+    if (*texture == NULL) {
+        SDL_DestroySurface(surf);
+        SDL_SetError(
+            "Failed to create texture from surface: %s",
+            SDL_GetError()
+        );
+        return false;
+    }
+    *rect = (SDL_FRect) {
+        (WIDTH - (*texture)->w) / 2,
+        (HEIGHT - (*texture)->h) / 2,
+        (*texture)->w,
+        (*texture)->h
+    };
+    SDL_DestroySurface(surf);
+
+    return true;
+}
+
+bool load_file(const char *path) {
+    if (ctx != NULL) { destroy_context(ctx); }
+    ctx = NULL;
+
+    context *new = create_context(
+        path, renderer, WIDTH / SCALE, HEIGHT / SCALE
+    );
+    if (new == NULL) {
+        SDL_SetError(
+            "Failed to create context: %s",
+            SDL_GetError()
+        );
+        return false;
+    }
+    if (!SDL_SetTextureScaleMode(new->texture, SDL_SCALEMODE_NEAREST)) {
+        destroy_context(new);
+        SDL_SetError(
+            "Failed to set texture scale mode: %s",
+            SDL_GetError()
+        );
+        return false;
+    }
+    if (!normalize_model(new->mdl)) {
+        destroy_context(new);
+        SDL_SetError(
+            "Failed to normalize model: %s",
+            SDL_GetError()
+        );
+        return false;
+    }
+
+    new->flength = flength;
+    new->quality = quality;
+
+    ctx = new;
+
+    return true;
+}
+
+void SDLCALL drop_file(void *userdata) {
+    SDL_Event *event = userdata;
+
+    // Add loading text
+    if (!SDL_RenderClear(renderer)) {
+        SDL_SetError("Failed to clear renderer: %s", SDL_GetError());
+        goto error;
+    }
+    if (!SDL_RenderTexture(renderer, textures[1], NULL, rects + 1)) {
+        SDL_SetError("Failed to render texture: %s", SDL_GetError());
+        goto error;
+    }
+    if (!SDL_RenderPresent(renderer)) {
+        SDL_SetError("Failed to present renderer: %s", SDL_GetError());
+        goto error;
+    }
+    // Load file
+    if (!load_file(event->drop.data)) {
+        SDL_SetError("Failed to load file: %s", SDL_GetError());
+        goto error;
+    }
+    return;
+
+error:
+    SDL_LogError(
+        SDL_LOG_CATEGORY_ERROR,
+        "Failed to drop file: %s",
+        SDL_GetError()
+    );
+    return;
+}
 
 void SDLCALL quality_down(void *userdata) {
     unused(userdata);
@@ -194,105 +292,6 @@ void SDLCALL save_scrshot_thread(
     unused(filter);
 
     SDL_RunOnMainThread(*save_scrshot, (void *) filelist, true);
-}
-
-bool load_file(const char *path) {
-    if (ctx != NULL) { destroy_context(ctx); }
-    ctx = NULL;
-
-    context *new = create_context(
-        path, renderer, WIDTH / SCALE, HEIGHT / SCALE
-    );
-    if (new == NULL) {
-        SDL_SetError(
-            "Failed to create context: %s",
-            SDL_GetError()
-        );
-        return false;
-    }
-    if (!SDL_SetTextureScaleMode(new->texture, SDL_SCALEMODE_NEAREST)) {
-        destroy_context(new);
-        SDL_SetError(
-            "Failed to set texture scale mode: %s",
-            SDL_GetError()
-        );
-        return false;
-    }
-    if (!normalize_model(new->mdl)) {
-        destroy_context(new);
-        SDL_SetError(
-            "Failed to normalize model: %s",
-            SDL_GetError()
-        );
-        return false;
-    }
-
-    new->flength = flength;
-    new->quality = quality;
-
-    ctx = new;
-
-    return true;
-}
-
-bool render_text(const char *text, SDL_Texture **texture, SDL_FRect *rect) {
-    SDL_Surface *surf = TTF_RenderText_Shaded(
-        font, text, 0, (SDL_Color) {AWHITE}, (SDL_Color) {ABLACK}
-    );
-    if (surf == NULL) {
-        SDL_SetError("Failed to render text: %s", SDL_GetError());
-        return false;
-    }
-    *texture = SDL_CreateTextureFromSurface(renderer, surf);
-    if (*texture == NULL) {
-        SDL_DestroySurface(surf);
-        SDL_SetError(
-            "Failed to create texture from surface: %s",
-            SDL_GetError()
-        );
-        return false;
-    }
-    *rect = (SDL_FRect) {
-        (WIDTH - (*texture)->w) / 2,
-        (HEIGHT - (*texture)->h) / 2,
-        (*texture)->w,
-        (*texture)->h
-    };
-    SDL_DestroySurface(surf);
-
-    return true;
-}
-
-void SDLCALL drop_file(void *userdata) {
-    SDL_Event *event = userdata;
-
-    // Add loading text
-    if (!SDL_RenderClear(renderer)) {
-        SDL_SetError("Failed to clear renderer: %s", SDL_GetError());
-        goto error;
-    }
-    if (!SDL_RenderTexture(renderer, textures[1], NULL, rects + 1)) {
-        SDL_SetError("Failed to render texture: %s", SDL_GetError());
-        goto error;
-    }
-    if (!SDL_RenderPresent(renderer)) {
-        SDL_SetError("Failed to present renderer: %s", SDL_GetError());
-        goto error;
-    }
-    // Load file
-    if (!load_file(event->drop.data)) {
-        SDL_SetError("Failed to load file: %s", SDL_GetError());
-        goto error;
-    }
-    return;
-
-error:
-    SDL_LogError(
-        SDL_LOG_CATEGORY_ERROR,
-        "Failed to drop file: %s",
-        SDL_GetError()
-    );
-    return;
 }
 
 // APP FUNCTIONS
