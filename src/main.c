@@ -253,8 +253,8 @@ void SDLCALL save_scrshot(void *userdata) {
         SDL_SetError("Failed to read file list: %s", SDL_GetError());
         goto error;
     }
-    const char *filename = *filelist;
-    if (filename == NULL || !filename[0]) { return; } // cancelled dialog
+    const char *path = *filelist;
+    if (path == NULL || !path[0]) { return; } // cancelled dialog
     
     // RenderReadPixels has to be before a RenderPresent
     SDL_RenderTexture(renderer, ctx->texture, NULL, NULL);
@@ -268,14 +268,14 @@ void SDLCALL save_scrshot(void *userdata) {
     }
 
     while (*filelist && (*filelist)[0]) {
-        filename = *filelist;
-        if (!IMG_Save(surf, filename)) {
+        path = *filelist;
+        if (!IMG_Save(surf, path)) {
             SDL_LogWarn(
                 SDL_LOG_CATEGORY_APPLICATION,
                 "Failed to save surface to image: %s; trying PNG fallback",
                 SDL_GetError()
             );
-            if (!IMG_SavePNG(surf, filename)) {
+            if (!IMG_SavePNG(surf, path)) {
                 SDL_DestroySurface(surf);
                 SDL_SetError(
                     "Failed to save to surface to PNG: %s",
@@ -286,8 +286,8 @@ void SDLCALL save_scrshot(void *userdata) {
         }
         SDL_LogInfo(
             SDL_LOG_CATEGORY_APPLICATION,
-            "Screenshot saved as %s",
-            filename
+            "Screenshot saved at %s",
+            path
         );
         filelist++;
     }
