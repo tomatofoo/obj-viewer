@@ -89,22 +89,22 @@ void SDLCALL log_popup(
         case SDL_LOG_PRIORITY_CRITICAL:
             mb.flags = SDL_MESSAGEBOX_ERROR;
             mb.title = "Critical";
-            SDL_RunOnMainThread(show_mbox, &mb, true);
+            SDL_RunOnMainThread(&show_mbox, &mb, true);
             break;
         case SDL_LOG_PRIORITY_ERROR:
             mb.flags = SDL_MESSAGEBOX_ERROR;
             mb.title = "Error";
-            SDL_RunOnMainThread(show_mbox, &mb, true);
+            SDL_RunOnMainThread(&show_mbox, &mb, true);
             break;
         case SDL_LOG_PRIORITY_INFO:
             mb.flags = SDL_MESSAGEBOX_ERROR;
             mb.title = "Info";
-            SDL_RunOnMainThread(show_mbox, &mb, true);
+            SDL_RunOnMainThread(&show_mbox, &mb, true);
             break;
         case SDL_LOG_PRIORITY_WARN:
             mb.flags = SDL_MESSAGEBOX_ERROR;
             mb.title = "Warning";
-            SDL_RunOnMainThread(show_mbox, &mb, true);
+            SDL_RunOnMainThread(&show_mbox, &mb, true);
             break;
         default:
             break;
@@ -310,7 +310,7 @@ void SDLCALL save_scrshot_thread(
     unused(userdata);
     unused(filter);
 
-    SDL_RunOnMainThread(save_scrshot, (void *) filelist, true);
+    SDL_RunOnMainThread(&save_scrshot, (void *) filelist, true);
 }
 
 // SDL_MAIN APP FUNCTIONS
@@ -433,25 +433,25 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
             return SDL_APP_SUCCESS;
             break;
         case SDL_EVENT_DROP_FILE:
-            SDL_RunOnMainThread(drop_file, (void *) event, true);
+            SDL_RunOnMainThread(&drop_file, (void *) event, true);
             break;
         case SDL_EVENT_KEY_DOWN:
             // If this fails it won't close app
             if (event->key.scancode == SCANCODE_QUALITY_DOWN) {
-                SDL_RunOnMainThread(quality_down, NULL, true);
+                SDL_RunOnMainThread(&quality_down, NULL, true);
             }
             else if (event->key.scancode == SCANCODE_QUALITY_UP) {
-                SDL_RunOnMainThread(quality_up, NULL, true);
+                SDL_RunOnMainThread(&quality_up, NULL, true);
             }
             else if (event->key.scancode == SCANCODE_TOGGLE_CULL) {
-                SDL_RunOnMainThread(toggle_cull, NULL, true);
+                SDL_RunOnMainThread(&toggle_cull, NULL, true);
             }
             else if (event->key.scancode == SCANCODE_TOGGLE_CLIP) {
-                SDL_RunOnMainThread(toggle_clip, NULL, true);
+                SDL_RunOnMainThread(&toggle_clip, NULL, true);
             }
             else if (event->key.scancode == SCANCODE_SCREENSHOT) {
                 SDL_ShowSaveFileDialog(
-                    save_scrshot_thread,
+                    &save_scrshot_thread,
                     NULL,
                     window,
                     imgfilters,
