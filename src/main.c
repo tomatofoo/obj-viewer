@@ -51,10 +51,10 @@ static const SDL_DialogFileFilter imgfilters[] = {
     { "BMP images", "bmp" },
     { "GIF images", "gif" },
     { "JPEG images", "jpg;jpeg;jpe" },
-    { "PNG images",  "png" },
-    { "TGA images",  "tga" },
-    { "All images",  "bmp;gif;jpg;jpeg;jpe;png;tga" },
-    { "All files",   "*" }
+    { "PNG images", "png" },
+    { "TGA images", "tga" },
+    { "All images", "bmp;gif;jpg;jpeg;jpe;png;tga" },
+    { "All files", "*" }
 };
 static SDL_Texture *textures[2];
 static SDL_FRect rects[2]; // for textures
