@@ -530,7 +530,7 @@ bool render(context *ctx, const SDL_FRect *srcrect, const SDL_FRect *dstrect) {
                     // half-space check
                     if (xexp[0] > 0 && xexp[1] > 0 && xexp[2] > 0) {
                         found = true;
-                        // xexps are unnormalized barycentrics
+                        // half-space xexps are unnormalized barycentrics
                         // here we correct perspective then normalize
                         u = xexp[1] * faces[j].points[0].invz;
                         v = xexp[2] * faces[j].points[1].invz;
