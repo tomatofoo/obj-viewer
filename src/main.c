@@ -125,12 +125,19 @@ void SDLCALL save_scrshot(void *userdata) {
     while (*filelist) {
         filename = *filelist;
         if (!IMG_Save(surf, filename)) {
-            SDL_DestroySurface(surf);
-            SDL_SetError(
-                "Failed to save to surface to image: %s",
+            SDL_LogWarn(
+                SDL_LOG_CATEGORY_APPLICATION,
+                "Failed to save surface to image: %s; trying PNG fallback",
                 SDL_GetError()
             );
-            goto error;
+            if (!IMG_SavePNG(surf, filename)) {
+                SDL_DestroySurface(surf);
+                SDL_SetError(
+                    "Failed to save to surface to PNG: %s",
+                    SDL_GetError()
+                );
+                goto error;
+            }
         }
         filelist++;
     }
