@@ -253,9 +253,9 @@ void SDLCALL save_scrshot(void *userdata) {
         SDL_SetError("Failed to read file list: %s", SDL_GetError());
         goto error;
     }
-    if (*filelist == NULL) { return; } // cancelled dialog
+    const char *filename = *filelist;
+    if (filename == NULL || !filename[0]) { return; } // cancelled dialog
     
-    const char *filename;
     // RenderReadPixels has to be before a RenderPresent
     SDL_RenderTexture(renderer, ctx->texture, NULL, NULL);
     SDL_Surface *surf = SDL_RenderReadPixels(renderer, NULL);
@@ -267,7 +267,7 @@ void SDLCALL save_scrshot(void *userdata) {
         goto error;
     }
 
-    while (*filelist) {
+    while (*filelist && (*filelist)[0]) {
         filename = *filelist;
         if (!IMG_Save(surf, filename)) {
             SDL_LogWarn(
@@ -284,6 +284,11 @@ void SDLCALL save_scrshot(void *userdata) {
                 goto error;
             }
         }
+        SDL_LogInfo(
+            SDL_LOG_CATEGORY_APPLICATION,
+            "Screenshot saved as %s",
+            filename
+        );
         filelist++;
     }
 
