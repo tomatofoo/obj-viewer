@@ -6,7 +6,7 @@
 #include "utils.h"
 
 
-#define ARR_SIZE 8   // begninning array size for model and mats
+#define ARR_SIZE 8   // begninning array size for model and mats (must be >=2)
 #define ARR_FACTOR 2 // factor when resizing
 
 
