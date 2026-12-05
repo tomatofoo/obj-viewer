@@ -154,6 +154,10 @@ bool parse_mtl(const char *path, mtable *mt, char *dirname, size_t dirlen) {
     if (mt == NULL) { return false; }
     if (dirname == NULL) { return false; }
     const char *ext = filename_lext(path);
+    if (ext == NULL) {
+        SDL_SetError("No filename extension");
+        return false;
+    }
     if (!(SDL_strcmp(ext, "mtl") == 0 || SDL_strcmp(ext, "MTL") == 0)) {
         SDL_SetError("Filename extension is not mtl or MTL");
         return false;
@@ -410,11 +414,19 @@ oom:
 model *parse_obj(const char *path) {
     if (path == NULL) { return NULL; }
     const char *ext = filename_lext(path);
+    if (ext == NULL) {
+        SDL_SetError("No filename extension");
+        return NULL;
+    }
     if (!(SDL_strcmp(ext, "obj") == 0 || SDL_strcmp(ext, "OBJ") == 0)) {
         SDL_SetError("Filename extension is not obj or OBJ");
         return NULL;
     }
     char *dirname = dirname_2048(path); // used for relative files
+    if (dirname == NULL) {
+        SDL_SetError("Path is either NULL or >=2048 characters");
+        return NULL;
+    }
     size_t dirlen = SDL_strlen(dirname);
     char mtlpath[2048];
     size_t datasize;
@@ -648,6 +660,10 @@ model *parse_obj(const char *path) {
                     eneg = true;
                     continue;
                 }
+                if (epower >= (SDL_MAX_SINT32 - 10) / 10) {
+                    SDL_SetError("Power too high");
+                    goto invalid;
+                }
                 epower = epower * 10 + (data[i] - '0');
             }
             else {
@@ -657,6 +673,10 @@ model *parse_obj(const char *path) {
                         dpower++;
                         decimal = decimal * 10 + (data[i] - '0');
                     }
+                }
+                else if (whole >= (SDL_MAX_UINT32 - 10) / 10) {
+                    SDL_SetError("Mantissa too high");
+                    goto invalid;
                 }
                 else { whole = whole * 10 + (data[i] - '0'); }
             }
@@ -741,6 +761,9 @@ model *parse_obj(const char *path) {
             j++;
         }
         else if (elem == FACE) {
+            // not checking this caused a segfault
+            // that took >1MONTH to debug
+            if (j > 3) { continue; } 
             if (first) {
                 k = 0;
                 d = 0;
@@ -774,11 +797,12 @@ model *parse_obj(const char *path) {
                 SDL_SetError("Invalid digits received");
                 goto invalid;
             }
+            if (d >= (SDL_MAX_SINT32 - 10) / 10) {
+                SDL_SetError("Index too high");
+                goto invalid;
+            }
             d = d * 10 + (data[i] - '0');
             if (end) {
-                // not checking this caused a segfault
-                // that took >1MONTH to debug
-                if (j > 3) { continue; } 
                 // repeated; not sure if there is better way
                 if (k == 0) {
                     d = d >= 0 ? d - 1 : (int32_t) mdl->nvertices + d;
