@@ -9,12 +9,12 @@ project(
 include(FetchContent)
 include(GNUInstallDirs)
 
-if (NOT CMAKE_BUILD_TYPE)
+if (NOT (CMAKE_BUILD_TYPE OR CMAKE_CONFIGURATION_TYPES))
     set(CMAKE_BUILD_TYPE, "Debug")
 endif()
 
 set(CMAKE_C_FLAGS "")
-set(CMAKE_C_FLAGS_DEBUG "-g -Wall -Wextra")
+set(CMAKE_C_FLAGS_DEBUG "-g3")
 set(CMAKE_C_FLAGS_RELEASE "-O3")
 
 function(vendored name url tag)
@@ -35,6 +35,7 @@ if(DEV)
     add_executable(main.out src/main.c)
     add_subdirectory(src/include)
     target_include_directories(main.out PRIVATE src/include)
+    target_compile_options(main.out PRIVATE -Wall -Wextra -Wconversion)
     target_link_libraries(
         main.out PRIVATE
         SDL3::SDL3

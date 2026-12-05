@@ -471,9 +471,9 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     unused(appstate);
 
     // DELTA TIME
-    double now = SDL_GetPerformanceCounter();
-    double freq = SDL_GetPerformanceFrequency();
-    double dt = (now - last) / freq * GAMESPEED;
+    uint64_t now = SDL_GetPerformanceCounter();
+    uint64_t freq = SDL_GetPerformanceFrequency();
+    double dt = (double) (now - last) / freq * GAMESPEED;
     last = now;
 
     // Recommended to clear even if overwriting every px
