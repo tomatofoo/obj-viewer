@@ -348,6 +348,10 @@ bool parse_mtl(const char *path, mtable *mt, char *dirname, size_t dirlen) {
                     eneg = true;
                     continue;
                 }
+                if (epower >= (SDL_MAX_SINT32 - 10) / 10) {
+                    SDL_SetError("Power too high");
+                    goto invalid;
+                }
                 epower = epower * 10 + (data[i] - '0');
             }
             else {
@@ -357,6 +361,10 @@ bool parse_mtl(const char *path, mtable *mt, char *dirname, size_t dirlen) {
                         dpower++;
                         decimal = decimal * 10 + (data[i] - '0');
                     }
+                }
+                else if (whole >= (SDL_MAX_UINT32 - 10) / 10) {
+                    SDL_SetError("Mantissa too high");
+                    goto invalid;
                 }
                 else { whole = whole * 10 + (data[i] - '0'); }
             }
