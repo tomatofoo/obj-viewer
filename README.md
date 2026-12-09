@@ -38,8 +38,9 @@ will be equivalent to materials without them (e.g. "1 2 3" == "123").
 - Texture mapping and material support
 
 ## Building from Source
-To build this project from source, install `SDL3`, `SDL3_image`, and 
-`SDL3_ttf`, and run these commands in your favorite terminal emulator:
+To build this project from source, install the `SDL3`, `SDL3_image`, and 
+`SDL3_ttf` development packages, and run these commands in your favorite 
+terminal emulator:
 
 ```bash
 git clone https://github.com/tomatofoo/obj-viewer
